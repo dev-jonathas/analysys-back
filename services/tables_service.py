@@ -165,9 +165,9 @@ class AzureTablesService:
 
         return clientes
 
-    def listar_socios(self, merchant_id: str) -> list[dict[str, Any]]:
+    def listar_socios(self, documento_cliente: str) -> list[dict[str, Any]]:
         table = self._get_table(settings.TABLE_QUADRO_SOCIETARIO)
-        safe_id = _escape_odata(merchant_id)
+        safe_id = _escape_odata(documento_cliente)
         entities = table.query_entities(query_filter=f"PartitionKey eq '{safe_id}'")
         return [_entity_to_dict(entity) for entity in entities]
 

@@ -8,7 +8,7 @@ Base URL local: `http://localhost:7071/api`
 | :--- | :--- | :--- |
 | `GET` | `/api/filas` | Lista filas com alertas pendentes agrupados por estabelecimento |
 | `GET` | `/api/clientes/{merchantId}` | Retorna dados cadastrais e estatísticos de um estabelecimento |
-| `GET` | `/api/clientes/{merchantId}/socios` | Lista os sócios e impedimentos do estabelecimento |
+| `GET` | `/api/clientes/{documentoCliente}/socios` | Lista os sócios e impedimentos do cliente (`CPF/CNPJ`) |
 | `GET` | `/api/clientes/{merchantId}/alertas` | Lista todos os alertas do estabelecimento (mais recentes primeiro) |
 | `POST` | `/api/clientes/{merchantId}/alertas/encerrar` | Encerra um ou mais alertas como `GOOD` ou `FRAUDE` |
 | `GET` | `/api/ingestao/ultima` | Retorna o maior `timestamp_ingestao_utc` registrado |
@@ -62,15 +62,15 @@ Base URL local: `http://localhost:7071/api`
 
 ---
 
-## 3. `GET /api/clientes/{merchantId}/socios`
+## 3. `GET /api/clientes/{documentoCliente}/socios`
 
-- **Espera:** `merchantId` na URL.
-- **Devolve (`200 OK`):** lista de sócios da tabela `QuadroSocietario` (ou `[]` se não houver).
+- **Espera:** `documentoCliente` (`CPF_CNPJ` do cliente, correspondente ao `RowKey` de `DadosCliente` e à `PartitionKey` de `QuadroSocietario`) na URL.
+- **Devolve (`200 OK`):** lista de sócios da tabela `QuadroSocietario` (ou `[]` se não houver), onde `RowKey` é o CPF/CNPJ do sócio.
 
 ```json
 [
   {
-    "PartitionKey": "555555555",
+    "PartitionKey": "84219034512",
     "RowKey": "84219034512",
     "NOME_SOCIO": "Juliana dos Santos Silva",
     "PERCENTUAL_PARTICIPACAO": 100,

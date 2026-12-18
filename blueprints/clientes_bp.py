@@ -29,15 +29,15 @@ def get_cliente(req: func.HttpRequest) -> func.HttpResponse:
         return error_response(f"Erro ao consultar cliente: {exc}", status_code=500)
 
 
-@bp.route(route="clientes/{merchantId}/socios", methods=["GET"], auth_level=func.AuthLevel.ANONYMOUS)
+@bp.route(route="clientes/{documentoCliente}/socios", methods=["GET"], auth_level=func.AuthLevel.ANONYMOUS)
 def get_socios(req: func.HttpRequest) -> func.HttpResponse:
-    merchant_id = (req.route_params.get("merchantId") or "").strip()
-    if not merchant_id:
-        return error_response("Parâmetro merchantId é obrigatório.", status_code=400)
+    documento_cliente = (req.route_params.get("documentoCliente") or "").strip()
+    if not documento_cliente:
+        return error_response("Parâmetro documentoCliente é obrigatório.", status_code=400)
 
     try:
-        socios = get_tables_service().listar_socios(merchant_id)
+        socios = get_tables_service().listar_socios(documento_cliente)
         return json_response(socios, status_code=200)
     except AzureError as exc:
-        logging.exception("Erro ao consultar sócios do cliente %s.", merchant_id)
+        logging.exception("Erro ao consultar sócios do cliente %s.", documento_cliente)
         return error_response(f"Erro ao consultar sócios: {exc}", status_code=500)
