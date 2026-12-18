@@ -140,11 +140,12 @@ class AzureTablesService:
         result.sort(key=lambda item: (item[0], item[1]["merchantId"]), reverse=True)
         return [item[1] for item in result]
 
-    def obter_cliente(self, merchant_id: str) -> dict[str, Any] | None:
+    def listar_clientes(self, merchant_id: str) -> list[dict[str, Any]]:
         table = self._get_table(settings.TABLE_DADOS_CLIENTE)
         safe_id = _escape_odata(merchant_id)
         entities = table.query_entities(query_filter=f"PartitionKey eq '{safe_id}'")
 
+        clientes: list[dict[str, Any]] = []
         for entity in entities:
             data = _entity_to_dict(entity)
             resumo_raw = data.get("resumo_contas_bib")
@@ -160,9 +161,9 @@ class AzureTablesService:
                     data["resumo_contas_bib"] = {}
             elif resumo_raw is None:
                 data["resumo_contas_bib"] = {}
-            return data
+            clientes.append(data)
 
-        return None
+        return clientes
 
     def listar_socios(self, merchant_id: str) -> list[dict[str, Any]]:
         table = self._get_table(settings.TABLE_QUADRO_SOCIETARIO)

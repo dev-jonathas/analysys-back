@@ -18,12 +18,12 @@ def get_cliente(req: func.HttpRequest) -> func.HttpResponse:
         return error_response("Parâmetro merchantId é obrigatório.", status_code=400)
 
     try:
-        cliente = get_tables_service().obter_cliente(merchant_id)
-        if cliente is None:
+        clientes = get_tables_service().listar_clientes(merchant_id)
+        if not clientes:
             return error_response(
                 f"Cliente '{merchant_id}' não encontrado.", status_code=404
             )
-        return json_response(cliente, status_code=200)
+        return json_response(clientes, status_code=200)
     except AzureError as exc:
         logging.exception("Erro ao consultar cliente %s.", merchant_id)
         return error_response(f"Erro ao consultar cliente: {exc}", status_code=500)
