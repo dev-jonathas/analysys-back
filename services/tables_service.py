@@ -109,42 +109,40 @@ class AzureTablesService:
         if not groups:
             return []
 
-        merchant_info: dict[str, dict[str, Any]] = {}
+        merchant_names: dict[str, str] = {}
         for entity in clientes_table.list_entities(
-            select=[
-                "PartitionKey",
-                "nome_comercio_merchant_id",
-                "score_fraude",
-                "pre_classificacao",
-            ]
+            select=["PartitionKey", "nome_comercio_merchant_id"]
         ):
             pk = str(entity.get("PartitionKey") or "")
-            if not pk:
-                continue
-            info = merchant_info.setdefault(pk, {})
-            if entity.get("nome_comercio_merchant_id") and "nome" not in info:
-                info["nome"] = str(entity.get("nome_comercio_merchant_id"))
-            if entity.get("score_fraude") is not None and "score_fraude" not in info:
-                info["score_fraude"] = entity.get("score_fraude")
-            if entity.get("pre_classificacao") is not None and "pre_classificacao" not in info:
-                info["pre_classificacao"] = entity.get("pre_classificacao")
+            nome = entity.get("nome_comercio_merchant_id")
+            if pk and nome and pk not in merchant_names:
+                merchant_names[pk] = str(nome)
 
         result: list[tuple[tuple[str, str], dict[str, Any]]] = []
         for merchant_id, alerts in groups.items():
             latest = max(alerts, key=_alert_sort_key)
             data_iso = str(latest.get("data_formatada") or "")
             hora_raw = latest.get("hora_formatada")
-            info = merchant_info.get(merchant_id, {})
             comercio = (
-                info.get("nome")
+                merchant_names.get(merchant_id)
                 or str(latest.get("comercio_desc") or "")
             )
-            score_fraude = info.get("score_fraude")
-            if score_fraude is None:
-                score_fraude = latest.get("score_fraude")
-            pre_classificacao = info.get("pre_classificacao")
-            if pre_classificacao is None:
-                pre_classificacao = latest.get("pre_classificacao")
+
+            scored_alerts = [
+                a
+                for a in alerts
+                if isinstance(a.get("score_fraude"), (int, float))
+                and not isinstance(a.get("score_fraude"), bool)
+            ]
+            most_critical = (
+                max(scored_alerts, key=lambda a: (float(a["score_fraude"]), _alert_sort_key(a)))
+                if scored_alerts
+                else None
+            )
+            score_fraude = most_critical.get("score_fraude") if most_critical else None
+            pre_classificacao = (
+                most_critical.get("pre_classificacao") if most_critical else None
+            )
 
             dto = {
                 "merchant_id": merchant_id,
