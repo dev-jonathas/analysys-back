@@ -15,7 +15,7 @@ bp = func.Blueprint()
 def get_ultima_ingestao(req: func.HttpRequest) -> func.HttpResponse:
     try:
         ultima = get_tables_service().obter_ultima_ingestao()
-        return json_response({"ultimaIngestaoUtc": ultima}, status_code=200)
+        return json_response({"ultima_ingestao_utc": ultima}, status_code=200)
     except AzureError as exc:
         logging.exception("Erro ao consultar última ingestão.")
         return error_response(

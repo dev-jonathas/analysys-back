@@ -109,35 +109,56 @@ class AzureTablesService:
         if not groups:
             return []
 
-        merchant_names: dict[str, str] = {}
+        merchant_info: dict[str, dict[str, Any]] = {}
         for entity in clientes_table.list_entities(
-            select=["PartitionKey", "nome_comercio_merchant_id"]
+            select=[
+                "PartitionKey",
+                "nome_comercio_merchant_id",
+                "score_fraude",
+                "pre_classificacao",
+            ]
         ):
             pk = str(entity.get("PartitionKey") or "")
-            nome = entity.get("nome_comercio_merchant_id")
-            if pk and nome:
-                merchant_names[pk] = str(nome)
+            if not pk:
+                continue
+            info = merchant_info.setdefault(pk, {})
+            if entity.get("nome_comercio_merchant_id") and "nome" not in info:
+                info["nome"] = str(entity.get("nome_comercio_merchant_id"))
+            if entity.get("score_fraude") is not None and "score_fraude" not in info:
+                info["score_fraude"] = entity.get("score_fraude")
+            if entity.get("pre_classificacao") is not None and "pre_classificacao" not in info:
+                info["pre_classificacao"] = entity.get("pre_classificacao")
 
         result: list[tuple[tuple[str, str], dict[str, Any]]] = []
         for merchant_id, alerts in groups.items():
             latest = max(alerts, key=_alert_sort_key)
             data_iso = str(latest.get("data_formatada") or "")
             hora_raw = latest.get("hora_formatada")
+            info = merchant_info.get(merchant_id, {})
             comercio = (
-                merchant_names.get(merchant_id)
+                info.get("nome")
                 or str(latest.get("comercio_desc") or "")
             )
+            score_fraude = info.get("score_fraude")
+            if score_fraude is None:
+                score_fraude = latest.get("score_fraude")
+            pre_classificacao = info.get("pre_classificacao")
+            if pre_classificacao is None:
+                pre_classificacao = latest.get("pre_classificacao")
+
             dto = {
-                "merchantId": merchant_id,
+                "merchant_id": merchant_id,
                 "comercio": comercio,
-                "dataIso": data_iso,
-                "dataFormatada": _format_date_br(data_iso),
-                "horaFormatada": _format_time_hm(hora_raw),
-                "alertasPendentes": len(alerts),
+                "data_iso": data_iso,
+                "data_formatada": _format_date_br(data_iso),
+                "hora_formatada": _format_time_hm(hora_raw),
+                "alertas_pendentes": len(alerts),
+                "score_fraude": score_fraude,
+                "pre_classificacao": pre_classificacao,
             }
             result.append((_alert_sort_key(latest), dto))
 
-        result.sort(key=lambda item: (item[0], item[1]["merchantId"]), reverse=True)
+        result.sort(key=lambda item: (item[0], item[1]["merchant_id"]), reverse=True)
         return [item[1] for item in result]
 
     def listar_clientes(self, merchant_id: str) -> list[dict[str, Any]]:

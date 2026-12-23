@@ -40,10 +40,10 @@ def post_encerrar_alertas(req: func.HttpRequest) -> func.HttpResponse:
     if not isinstance(body, dict):
         return error_response("Corpo da requisição deve ser um objeto JSON.", status_code=400)
 
-    row_keys_raw = body.get("rowKeys")
+    row_keys_raw = body.get("row_keys")
     if not isinstance(row_keys_raw, list) or len(row_keys_raw) == 0:
         return error_response(
-            "Campo 'rowKeys' é obrigatório e deve conter ao menos 1 item.",
+            "Campo 'row_keys' é obrigatório e deve conter ao menos 1 item.",
             status_code=400,
         )
 
@@ -51,15 +51,15 @@ def post_encerrar_alertas(req: func.HttpRequest) -> func.HttpResponse:
     for item in row_keys_raw:
         if not isinstance(item, str) or not item.strip():
             return error_response(
-                "Todos os itens de 'rowKeys' devem ser strings não vazias.",
+                "Todos os itens de 'row_keys' devem ser strings não vazias.",
                 status_code=400,
             )
         row_keys.append(item.strip())
 
-    novo_status = body.get("novoStatus")
+    novo_status = body.get("novo_status")
     if not isinstance(novo_status, str) or novo_status not in VALID_CLOSE_STATUSES:
         return error_response(
-            "Campo 'novoStatus' deve ser 'GOOD' ou 'FRAUDE'.",
+            "Campo 'novo_status' deve ser 'GOOD' ou 'FRAUDE'.",
             status_code=400,
         )
 
