@@ -12,8 +12,8 @@ def _parse_bool(value: str | None, default: bool) -> bool:
 
 @dataclass(frozen=True)
 class Settings:
-    # Altere para False (ou defina MODO_LOCAL=false nas variáveis de ambiente) em produção
-    MODO_LOCAL: bool = _parse_bool(os.environ.get("MODO_LOCAL"), default=True)
+    # Padrão False (seguro para produção no Azure); localmente é ativado via local.settings.json (MODO_LOCAL=true)
+    MODO_LOCAL: bool = _parse_bool(os.environ.get("MODO_LOCAL"), default=False)
 
     # Connection string do Azure Data Tables (definida em local.settings.json ou App Settings do Azure)
     AZURE_TABLES_CONNECTION_STRING: str = os.environ.get("AZURE_TABLES_CONNECTION_STRING", "")
